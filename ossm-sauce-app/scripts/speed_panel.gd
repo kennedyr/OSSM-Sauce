@@ -31,7 +31,10 @@ func get_speed_slider_percent():
 
 
 func set_speed_slider_percent(percent):
-	speed_slider.position.y = Util.safe_map_slider_position(percent, speed_slider_min_pos, speed_slider_max_pos)
+	speed_slider.position.y = Util.safe_map_slider_position(
+		percent,
+		speed_slider_min_pos,
+		speed_slider_max_pos)
 	update_speed()
 
 
@@ -42,7 +45,10 @@ func get_acceleration_slider_percent():
 
 
 func set_acceleration_slider_percent(percent):
-	acceleration_slider.position.y = Util.safe_map_slider_position(percent, accel_slider_min_pos, accel_slider_max_pos)
+	acceleration_slider.position.y = Util.safe_map_slider_position(
+		percent,
+		accel_slider_min_pos,
+		accel_slider_max_pos)
 	update_acceleration()
 
 
@@ -55,8 +61,7 @@ func update_speed(label_only:bool = false):
 
 	UserSettings.set_value(UserSettings.Section.speed_slider, 'position_percent', percent)
 	$LabelTop.text = "Max Speed:\n" + str(speed_limit) + " steps/sec"
-	#var text_value = str(round(percent * 100))
-	#$LabelTop.text = "Max Speed: " + text_value + "%\n" + str(snapped(speed / (range_steps * 2), 0.1)) + " strokes/sec"
+	UserSettings.set_value(UserSettings.Section.speed_slider, 'position_percent', percent)
 	if $DebounceTimer.is_stopped():
 		$DebounceTimer.start()
 
@@ -66,10 +71,8 @@ func update_acceleration():
 	var percent = Util.safe_map_slider_percent(slider_pos, accel_slider_min_pos, accel_slider_max_pos)
 	acceleration_limit = Util.safe_map_value(percent, 1000, Global.max_acceleration)
 
+	$LabelBot.text = "Acceleration:\n" + str(acceleration_limit) + " steps/sec²"
 	UserSettings.set_value(UserSettings.Section.accel_slider, 'position_percent', percent)
-	#$LabelBot.text = "Acceleration:\n" + str(acceleration_limit) + " steps/sec²"
-	var text_value = str(round(percent * 100))
-	$LabelBot.text = "Acceleration:\n" + text_value + "%"
 	if $DebounceTimer.is_stopped():
 		$DebounceTimer.start()
 
@@ -104,13 +107,6 @@ func _on_acceleration_slider_gui_input(event):
 
 			acceleration_slider.position.y = new_slider_position
 			update_acceleration()
-			var slider_position_percent = remap(
-					new_slider_position,
-					accel_slider_min_pos,
-					accel_slider_max_pos,
-					0,
-					1)
-			UserSettings.set_value(UserSettings.Section.accel_slider, 'position_percent', slider_position_percent)
 
 
 func tween(activating := true):
