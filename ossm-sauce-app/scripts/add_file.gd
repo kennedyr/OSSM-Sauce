@@ -40,28 +40,11 @@ func show_playlists():
 	create_file_list("playlists", [".bxpl"])
 	$Label.text = owner.get_storage_label("playlists")
 
-	$FileDialog.current_dir = lastPlaylist if lastPlaylist else Global.playlists_dir
-	$FileDialog.filters = ["*.bxpl"]
-	$FileDialog.show()
-
-
-func _on_add_path_pressed():
-	var file_name: String = $FileList.get_item_text($FileList.selected_index)
-	if owner.load_path(file_name):
-		%Menu/Playlist.add_item(file_name)
-	%Menu.show()
-	hide()
-
-
-func _on_cancel():
-	$HBox/AddPath.disabled = false
-	%Menu.show()
-	# hide() 
-
-
-func _on_load_playlist_pressed():
-	var file_name: String = $FileList.get_item_text($FileList.selected_index)
-	_on_load_playlist(file_name)
+	if OS.get_name() != 'Android':
+		$FileDialog.clear_filters()
+		$FileDialog.current_dir = lastPlaylist if lastPlaylist else Global.playlists_dir
+		$FileDialog.filters = ["*.bxpl"]
+		$FileDialog.show()
 
 
 func _on_file_selected(path: String):
@@ -104,6 +87,9 @@ func _on_load_playlist(file_path: String):
 
 
 func _on_back_pressed():
-	$FileDialog.hide()
+	if OS.get_name() != 'Android':
+		$FileDialog.hide()
+	else:
+		hide()
 	%Menu.show()
 	# hide()
