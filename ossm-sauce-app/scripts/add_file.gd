@@ -17,7 +17,6 @@ func create_file_list(category: String, file_types: PackedStringArray):
 func show_paths():
 	$FileList.clear()
 	$FileList.mode = $FileList.Mode.PATH
-	$FileDialog.clear_filters()
 	$HBox/AddPath.disabled = true
 	$HBox/AddPath.show()
 	$HBox/LoadPlaylist.hide()
@@ -36,7 +35,6 @@ func show_paths():
 func show_playlists():
 	$FileList.clear()
 	$FileList.mode = $FileList.Mode.PLAYLIST
-	$FileDialog.clear_filters()
 	$HBox/LoadPlaylist.disabled = true
 	$HBox/LoadPlaylist.show()
 	$HBox/AddPath.hide()
@@ -84,17 +82,10 @@ func _on_cancel():
 	close()
 
 
-func _on_add_path(file_path: String):
-	lastPath = file_path.get_base_dir()
-	if owner.load_path(file_path):
-		%Menu/Playlist.add_item(file_path.get_file(), file_path)
-
-
-func _on_cancel():
-	close()
 func _on_load_playlist_pressed():
 	var file_name: String = $FileList.get_item_text($FileList.selected_index)
 	_on_load_playlist(file_name)
+
 
 func _on_load_playlist(file_path: String):
 	var file = FileAccess.open(file_path, FileAccess.READ)

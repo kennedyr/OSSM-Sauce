@@ -21,13 +21,22 @@ func _on_save_pressed():
 	for path_name in %Menu/Playlist.get_items():
 		file.store_line(path_name)
 	file.close()
-	close()
+	show_menu_buttons()
 
-func close():
-	%Menu.show_menu_buttons()
-	%Menu/Header.show()
+
+func show_menu_buttons():
+	var buttons = [
+		%Menu/Main/PlaylistButtons,
+		%Menu/Main/PathButtons,
+		%Menu/Main/LoopAndVideoButtons,
+		%Menu/PathControls,
+		%Menu/Header,
+		%Menu/Main/Mode]
+	for button in buttons:
+		button.show()
 	%Menu.refresh_selection()
 	hide()
 
+
 func _on_back_pressed():
-	close()
+	show_menu_buttons()

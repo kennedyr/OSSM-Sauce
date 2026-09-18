@@ -441,7 +441,6 @@ func display_active_path_index(pause_now := true, send_buffer := true):
 	play_offset_ms = 0
 	init_seek_slider()
 	update_time_display()
-	var current_funscript = funscripts[Global.active_path_index]
 	if send_buffer:
 		if %WebSocket.ossm_connected:
 			%OSSMCommand.reset()
@@ -615,7 +614,6 @@ func activate_move_mode():
 	%Menu/Main/PathButtons.show()
 	%Menu/Main/LoopAndVideoButtons/LoopScriptButton.show()
 	%Menu/Main/LoopAndVideoButtons/VideoPlayerSync.show()
-	%Menu/MoreButtons.show()
 	%Menu/PathControls.show()
 	%Menu/Playlist.show()
 	if Global.active_path_index != null:
@@ -638,7 +636,6 @@ func deactivate_move_mode():
 	%Menu/Main/PathButtons.hide()
 	%Menu/Main/LoopAndVideoButtons/LoopScriptButton.hide()
 	%Menu/Main/LoopAndVideoButtons/VideoPlayerSync.hide()
-	%Menu/MoreButtons.hide()
 	%Menu/PathControls.hide()
 	%Menu/Playlist.hide()
 

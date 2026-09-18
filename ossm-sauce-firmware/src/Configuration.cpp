@@ -46,7 +46,7 @@ void initializeConfiguration() {
 
 
 void updateLED() {
-  unsigned long now = millis();
+  auto now = millis();
   
   switch (currentLEDStatus) {
     case LED_OFF:
@@ -483,12 +483,17 @@ void handleConfigMenu() {
 
 
 bool checkForConfigMode() {
+  if(FAST_BOOT) {
+    Serial.println("Skipping config mode...");
+    return false;
+  }
+
   currentLEDStatus = LED_WAITING_CONFIG;
   
   Serial.println("");
   Serial.println("Press 'c' within 5 seconds to enter configuration mode...");
   
-  unsigned long startTime = millis();
+  auto startTime = millis();
   while (millis() - startTime < CONFIG_TIMEOUT_MS) {
     updateLED();
     
