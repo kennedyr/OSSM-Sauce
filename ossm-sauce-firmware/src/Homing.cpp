@@ -8,7 +8,6 @@ const int outliersSampleSize = 10;
 const int powerSampleSize = 10;
 const int deltaSampleLength = 5000;
 
-
 float powerAvgRange;
 float powerEMAFast;
 float powerEMASlow;
@@ -16,9 +15,7 @@ float powerEMASlowSmooth;
 float powerEMASlowDoubleSmooth;
 bool powerSpikeTriggered;
 
-float deltaArray[deltaSampleLength];
-
-void getPowerReading(bool takeDeltaSample = false, int deltaSampleIndex = 0) {
+float getPowerReading() {
   float sum = 0;
   for (int i = 0; i < powerSampleSize; i++)
     sum += analogRead(powerSensorPin);
@@ -30,17 +27,16 @@ void getPowerReading(bool takeDeltaSample = false, int deltaSampleIndex = 0) {
   powerEMASlowSmooth = ((powerEMASlow - powerEMASlowSmooth) * 0.02) + powerEMASlowSmooth;
   powerEMASlowDoubleSmooth = ((powerEMASlowSmooth - powerEMASlowDoubleSmooth) * 0.01) + powerEMASlowDoubleSmooth;
 
-  if (takeDeltaSample) {
-    deltaArray[deltaSampleIndex] = powerEMAFast - powerEMASlowDoubleSmooth;
-  }
-
   if (powerEMAFast > powerEMASlowDoubleSmooth + powerAvgRange) {
     powerSpikeTriggered = true;
   }
+
+  return powerEMAFast - powerEMASlowDoubleSmooth;
 }
 
 
 void sensorlessHoming() {
+  float deltaArray[deltaSampleLength];
 
   // Root mean square could be a better way to determine averages
   Serial.println("");
@@ -68,7 +64,7 @@ void sensorlessHoming() {
 
   // Take samples
   for (int i = 0; i < deltaSampleLength; i++) {
-    getPowerReading(true, i);
+    deltaArray[i] = getPowerReading();
   }
 
   // Bubble sort samples ascending
