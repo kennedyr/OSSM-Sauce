@@ -3,6 +3,7 @@
 #include "freertos/queue.h"
 #include "MotorMovement.h"
 #include "Configuration.h"
+#include "Homing.h"
 
 unsigned long playStartTime;
 unsigned long playTimeMs;

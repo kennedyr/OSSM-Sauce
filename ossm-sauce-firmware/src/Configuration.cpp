@@ -1,6 +1,7 @@
 #include "Configuration.h"
 #include "MotorMovement.h"
 #include "secrets.h"
+#include "Homing.h"
 
 // Global variables
 esp_websocket_client_config_t wsConfig;

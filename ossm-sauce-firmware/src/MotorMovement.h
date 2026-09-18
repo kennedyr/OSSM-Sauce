@@ -12,8 +12,6 @@
 
 extern FastAccelStepper *stepper;
 
-extern float powerAvgRangeMultiplier;
-
 extern int rangeLimitHardMin;
 extern int rangeLimitHardMax;
 
@@ -88,8 +86,6 @@ extern struct Vibration {
 } vibration;
 
 void initializeMotor();
-
-void sensorlessHoming();
 
 uint32_t getMoveBaseSpeedHz(StrokeCommand stroke, uint32_t moveDuration, bool useFullUserRange = false);
 
