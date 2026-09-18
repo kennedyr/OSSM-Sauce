@@ -43,6 +43,7 @@ void initializeMotor() {
   if (stepper) {
     stepper->setDirectionPin(motorDirectionPin);
     stepper->setEnablePin(motorEnablePin);
+    stepper->setForwardPlanningTimeInMs(50);
   } else {
     Serial.println("Stepper Not initialized!");
     delay(1000);
