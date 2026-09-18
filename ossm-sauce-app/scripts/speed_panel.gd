@@ -111,7 +111,7 @@ func _on_speed_slider_gui_input(event):
 			if (new_slider_pos == speed_slider.position.y):
 				return
 
-			speed_slider.position.y = new_slider_position
+			speed_slider.position.y = new_slider_pos
 			update_speed()
 
 
@@ -126,7 +126,7 @@ func _on_acceleration_slider_gui_input(event):
 			if (new_slider_pos == acceleration_slider.position.y):
 				return
 
-			acceleration_slider.position.y = new_slider_position
+			acceleration_slider.position.y = new_slider_pos
 			update_acceleration()
 
 

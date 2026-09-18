@@ -91,13 +91,19 @@ func send_range_limits():
 			else:
 				%VibrationControls.send_vibrate_command()
 
-	%SpeedPanel.update_speed(true)
-
 
 func get_min_slider_percent():
 	var slider_pos = min_slider.position.y
 	var percent = Util.safe_map_slider_percent(slider_pos, min_range_pos, max_range_pos)
 	return percent
+
+
+func set_min_slider_pos(percent):
+	min_slider.position.y = Util.safe_map_slider_position(
+		percent,
+		min_range_pos,
+		max_range_pos)
+	update_min_range(true)
 
 
 func set_min_slider_percent(percent):
@@ -109,6 +115,14 @@ func get_max_slider_percent():
 	var slider_pos = max_slider.position.y
 	var percent = Util.safe_map_slider_percent(slider_pos, min_range_pos, max_range_pos)
 	return percent
+
+
+func set_max_slider_pos(percent):
+	max_slider.position.y = Util.safe_map_slider_position(
+		percent,
+		min_range_pos,
+		max_range_pos)
+	update_max_range(true)
 
 
 func set_max_slider_percent(percent):

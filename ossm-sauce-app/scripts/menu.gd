@@ -80,7 +80,7 @@ func _on_delete_pressed():
 		%ActionPanel/Play.show()
 		%ActionPanel/Pause.hide()
 		%OSSMCommand.pause()
-		%SOSSMCommand.reset()
+		%OSSMCommand.reset()
 		owner.home_to(0)
 	elif Global.active_path_index != null and selected_item < Global.active_path_index:
 		Global.active_path_index -= 1
@@ -213,13 +213,13 @@ func anim_finished():
 	hide()
 
 
-var loop_playlist: bool
-func _on_loop_playlist_button_toggled(toggled_on: bool) -> void:
-	loop_playlist = toggled_on
+var loop_script: bool
+func _on_loop_script_button_toggled(toggled_on: bool) -> void:
+	loop_script = toggled_on
 	if toggled_on:
-		$Main/LoopAndVideoButtons/LoopPlaylistButton.text = "Loop Playlist: ON"
+		$Main/LoopAndVideoButtons/LoopScriptButton.text = "Loop Script: ON"
 	else:
-		$Main/LoopAndVideoButtons/LoopPlaylistButton.text = "Loop Playlist: OFF"
+		$Main/LoopAndVideoButtons/LoopScriptButton.text = "Loop Scrit: OFF"
 
 
 func _on_video_player_sync_pressed() -> void:
@@ -294,9 +294,8 @@ func _on_bridge_mode_selected(index: int) -> void:
 	UserSettings.set_value(UserSettings.Section.bridge_settings, 'bridge_mode', index)
 
 
-func _on_mode_selected(index:int):
-	var mode_id:int = $Main/Mode.get_item_id(index)
-	AppMode.active = mode_id
+func _on_mode_selected(index: int):
+	AppMode.active = $Main/Mode.get_item_id(index)
 	UserSettings.set_value(UserSettings.Section.app_settings, 'mode', index)
 
 	%OSSMCommand.reset()

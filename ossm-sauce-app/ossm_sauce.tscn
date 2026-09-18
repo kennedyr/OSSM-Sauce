@@ -421,7 +421,7 @@ grow_vertical = 2
 texture = ExtResource("4_dyutb")
 expand_mode = 1
 
-[node name="Paths" type="Control" parent="PathDisplay"]
+[node name="Paths" type="Control" parent="PathDisplay" unique_id=1983399160]
 anchors_preset = 0
 
 [node name="Ball" type="Sprite2D" parent="PathDisplay"]
@@ -2144,14 +2144,14 @@ layout_mode = 2
 theme_override_constants/separation = 50
 alignment = 1
 
-[node name="LoopPlaylistButton" type="Button" parent="Menu/Main/LoopAndVideoButtons"]
+[node name="LoopScriptButton" type="Button" parent="Menu/Main/LoopAndVideoButtons" unique_id=994928288]
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_default_cursor_shape = 2
 theme_override_colors/font_pressed_color = Color(0, 0.815686, 0.627451, 1)
 theme_override_font_sizes/font_size = 54
 toggle_mode = true
-text = "Loop Playlist: OFF"
+text = "Loop Script: OFF"
 
 [node name="VideoPlayerSync" type="Button" parent="Menu/Main/LoopAndVideoButtons"]
 layout_mode = 2
@@ -2841,6 +2841,22 @@ theme_override_font_sizes/font_size = 48
 clip_text = true
 text_overrun_behavior = 3
 
+[node name="FilePath" type="Label" parent="Menu/Playlist/Scroll/VBox/Item" unique_id=879243651]
+visible = false
+self_modulate = Color(1, 1, 1, 0.764706)
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 8.0
+offset_top = -37.0
+offset_right = 988.0
+offset_bottom = 37.0
+grow_vertical = 2
+theme_override_font_sizes/font_size = 48
+clip_text = true
+text_overrun_behavior = 3
+
 [node name="Icon" type="TextureRect" parent="Menu/Playlist/Scroll/VBox/Item" unique_id=378431718]
 visible = false
 layout_mode = 1
@@ -3225,7 +3241,7 @@ theme_override_constants/separation = 70
 layout_mode = 2
 alignment = 1
 selected = 0
-item_count = 5
+item_count = 6
 popup/item_0/text = "Off"
 popup/item_0/id = 0
 popup/item_1/text = "VLC"
@@ -3236,6 +3252,8 @@ popup/item_3/text = "mpv"
 popup/item_3/id = 3
 popup/item_4/text = "mpv-android"
 popup/item_4/id = 4
+popup/item_5/text = "stash"
+popup/item_5/id = 5
 
 [node name="ConnectionIndicator" type="Label" parent="VideoPlayer/Main"]
 visible = false
@@ -4122,7 +4140,7 @@ file_mode = 0
 access = 2
 use_native_dialog = true
 
-[node name="CircleSelection" type="Control" parent="."]
+[node name="CircleSelection" type="Control" parent="." unique_id=808786019]
 unique_name_in_owner = true
 visible = false
 modulate = Color(1, 1, 1, 0.313726)
@@ -4379,6 +4397,8 @@ script = ExtResource("50_ov553")
 unique_name_in_owner = true
 script = ExtResource("59_0eolm")
 
+[node name="HTTPRequest" type="HTTPRequest" parent="." unique_id=83972363]
+
 [connection signal="gui_input" from="PathDisplay/PathArea" to="PathDisplay/PathArea" method="_on_gui_input"]
 [connection signal="timeout" from="PathDisplay/PathArea/Timer" to="PathDisplay/PathArea" method="_on_timer_timeout"]
 [connection signal="timeout" from="PathDisplay/AccelTimer" to="SpeedPanel" method="update_acceleration"]
@@ -4424,7 +4444,7 @@ script = ExtResource("59_0eolm")
 [connection signal="pressed" from="Menu/Main/PlaylistButtons/SavePlaylist" to="Menu" method="_on_save_playlist_pressed"]
 [connection signal="pressed" from="Menu/Main/PathButtons/AddPath" to="Menu" method="_on_add_path_pressed"]
 [connection signal="pressed" from="Menu/Main/PathButtons/AddDelay" to="Menu" method="_on_add_delay_pressed"]
-[connection signal="toggled" from="Menu/Main/LoopAndVideoButtons/LoopPlaylistButton" to="Menu" method="_on_loop_playlist_button_toggled"]
+[connection signal="toggled" from="Menu/Main/LoopAndVideoButtons/LoopScriptButton" to="Menu" method="_on_loop_script_button_toggled"]
 [connection signal="pressed" from="Menu/Main/LoopAndVideoButtons/VideoPlayerSync" to="Menu" method="_on_video_player_sync_pressed"]
 [connection signal="item_selected" from="Menu/LoopSettings/DisplayMode/OptionButton" to="Menu" method="_on_stroke_duration_display_mode_changed"]
 [connection signal="value_changed" from="Menu/LoopSettings/MaxStrokeDuration/Input" to="Menu" method="_on_max_stroke_duration_changed"]
@@ -4510,3 +4530,4 @@ script = ExtResource("59_0eolm")
 [connection signal="pressed" from="Splash/VBox/Accept" to="Splash" method="_on_accept_pressed"]
 [connection signal="timeout" from="XToysBridge/SpeedTimer" to="XToysBridge" method="_on_speed_timer_timeout"]
 [connection signal="timeout" from="XToysBridge/PingTimer" to="XToysBridge" method="_on_ping_timer_timeout"]
+[connection signal="request_completed" from="HTTPRequest" to="." method="_on_load_funscript"]
