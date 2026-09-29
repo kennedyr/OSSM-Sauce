@@ -7,6 +7,7 @@
 #include "types/CommandType.h"
 #include "types/Response.h"
 #include "types/RangeType.h"
+#include "LEDStatus.h"
 
 unsigned long playStartTime;
 unsigned long playTimeMs;
@@ -310,12 +311,12 @@ static void websocket_event_handler(void* arg, esp_event_base_t event_base, int3
   switch (event_id) {
     case WEBSOCKET_EVENT_CONNECTED:
       Serial.println("Connected to WebSocket Server");
-      setLEDStatus(LEDStatus::LED_CONNECTED);  // Update LED status
+      setLEDStatus(LEDStatus::LED_CONNECTED);
       sendResponse(CommandType::CONNECTION);
       break;
     case WEBSOCKET_EVENT_DISCONNECTED:
       Serial.println("Disconnected from WebSocket Server");
-      setLEDStatus(LEDStatus::LED_ERROR);  // Update LED status
+      setLEDStatus(LEDStatus::LED_ERROR);
       break;
     case WEBSOCKET_EVENT_DATA:
       if (data->op_code == 1) {

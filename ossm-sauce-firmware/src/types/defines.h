@@ -13,6 +13,7 @@
 #define NUM_LEDS 1
 #define LED_TYPE WS2812B
 #define COLOR_ORDER GRB
+#define LED_BRIGHTNESS 25
 
 // Sensorless Homing Configuration 
 #define POWER_AVG_RANGE_MULTIPLIER 1.5
