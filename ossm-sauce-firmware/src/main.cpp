@@ -9,6 +9,7 @@
 #include "types/RangeType.h"
 #include "LEDStatus.h"
 #include "WifiClient.h"
+#include "WebSocketClient.h"
 
 unsigned long playStartTime;
 unsigned long playTimeMs;
@@ -339,9 +340,7 @@ void setup() {
 
   connectToWiFi();
   delay(1000);
-  connectToWebSocketServer();
-
-  esp_websocket_register_events(wsClient, WEBSOCKET_EVENT_ANY, websocket_event_handler, (void*)wsClient);
+  connectToWebSocketServer(websocket_event_handler);
 
   initializeMotor();
 
