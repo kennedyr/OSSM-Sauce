@@ -1,10 +1,10 @@
-#ifndef CONFIGURATION_H
-#define CONFIGURATION_H
+#pragma once
 
 #include <WiFi.h>
 #include <Preferences.h>
 #include <FastLED.h>
 #include "esp_websocket_client.h"
+#include "types/LEDStatus.h"
 
 #define CONFIG_TIMEOUT_MS 5000
 
@@ -23,14 +23,6 @@
 #define COLOR_ERROR      CRGB::Red          // Error/connection failed
 
 // LED status indicators
-enum LEDStatus {
-  LED_OFF,
-  LED_WAITING_CONFIG,    // Breathing blue
-  LED_CONFIG_MODE,       // Pulsing purple
-  LED_CONNECTING,        // Solid orange
-  LED_CONNECTED,         // Green flash sequence
-  LED_ERROR              // Flashing red
-};
 
 // Global variables
 extern esp_websocket_client_config_t wsConfig;
@@ -54,5 +46,3 @@ void setLEDStatus(LEDStatus status);
 // Configuration menu functions
 void handleConfigMenu();
 bool isValidWebSocketAddress(String address);
-
-#endif

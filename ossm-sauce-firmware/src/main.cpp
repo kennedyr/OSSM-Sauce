@@ -4,6 +4,9 @@
 #include "MotorMovement.h"
 #include "Configuration.h"
 #include "Homing.h"
+#include "types/CommandType.h"
+#include "types/Response.h"
+#include "types/RangeType.h"
 
 unsigned long playStartTime;
 unsigned long playTimeMs;
@@ -22,31 +25,6 @@ int previousTargetPosition;
 StrokeCommand smoothMoveCommand;
 unsigned long smoothMoveStartTime;
 bool smoothMoveActive = false;
-
-enum CommandType:byte {
-  RESPONSE,
-  MOVE,
-  LOOP,
-  POSITION,
-  VIBRATE,
-  PLAY,
-  PAUSE,
-  RESET,
-  HOMING,
-  CONNECTION,
-  SET_SPEED_LIMIT,
-  SET_GLOBAL_ACCELERATION,
-  SET_RANGE_LIMIT,
-  SET_HOMING_SPEED,
-  SET_HOMING_TRIGGER,
-  SMOOTH_MOVE,  // 0x0F
-};
-
-struct Response {
-  CommandType commandType = RESPONSE;
-  CommandType responseType;
-};
-
 
 void startNextMove() {
   // deactivate previous move
@@ -106,10 +84,10 @@ void parseBinaryMessage(esp_websocket_event_data_t* data) {
   auto now = millis();
   CommandType commandType = static_cast<CommandType>(message[0]);
   switch (commandType) {
-    case RESPONSE:
+    case CommandType::RESPONSE:
       break;
 
-    case MOVE: {
+    case CommandType::MOVE: {
       if (messageLength != 10)
         break;
 
@@ -125,7 +103,7 @@ void parseBinaryMessage(esp_websocket_event_data_t* data) {
       break;
     }
 
-    case LOOP: {
+    case CommandType::LOOP: {
       if (messageLength != 19)
         break;
 
@@ -150,7 +128,7 @@ void parseBinaryMessage(esp_websocket_event_data_t* data) {
       break;
     }
 
-    case POSITION: {
+    case CommandType::POSITION: {
       // if (movementMode != MovementMode::MODE_POSITION)
         // break;
       u32_t inputPosition;
@@ -171,7 +149,7 @@ void parseBinaryMessage(esp_websocket_event_data_t* data) {
       break;
     }
 
-    case VIBRATE: {
+    case CommandType::VIBRATE: {
       if (messageLength != 13)
         break;
       memcpy(&vibration, message + 1, 12);
@@ -204,7 +182,7 @@ void parseBinaryMessage(esp_websocket_event_data_t* data) {
       break;
     }
 
-    case PLAY: {
+    case CommandType::PLAY: {
       memcpy(&movementMode, message + 1, 1);
       if (messageLength == 6) {
         memcpy(&playTimeMs, message + 2, 4);
@@ -213,13 +191,13 @@ void parseBinaryMessage(esp_websocket_event_data_t* data) {
       break;
     }
 
-    case PAUSE: {
+    case CommandType::PAUSE: {
       movementMode = MovementMode::MODE_IDLE;
       stepper->stopMove();
       break;
     }
 
-    case RESET: {
+    case CommandType::RESET: {
       movementMode = MovementMode::MODE_IDLE;
       playTimeMs = 0;
       xQueueReset(moveQueue);
@@ -227,7 +205,7 @@ void parseBinaryMessage(esp_websocket_event_data_t* data) {
       break;
     }
 
-    case HOMING: {
+    case CommandType::HOMING: {
       u32_t inputPosition;
       memcpy(&inputPosition, message + 1, 4);
       int constrainedPosition = constrain(inputPosition, 0, 10000);
@@ -236,37 +214,36 @@ void parseBinaryMessage(esp_websocket_event_data_t* data) {
       break;
     }
 
-    case CONNECTION: {
-      sendResponse(CONNECTION);
+    case CommandType::CONNECTION: {
+      sendResponse(CommandType::CONNECTION);
       break;
     }
 
-    case SET_SPEED_LIMIT: {
+    case CommandType::SET_SPEED_LIMIT: {
       int speedLimit;
       memcpy(&speedLimit, message + 1, 4);
       globalSpeedLimitHz = max(speedLimit, 0);
       break;
     }
 
-    case SET_GLOBAL_ACCELERATION: {
+    case CommandType::SET_GLOBAL_ACCELERATION: {
       int acceleration;
       memcpy(&acceleration, message + 1, 4);
       globalAcceleration = max(acceleration, 0);
       break;
     }
 
-    case SET_RANGE_LIMIT: {
+    case CommandType::SET_RANGE_LIMIT: {
       short rangeLimitInput;
       memcpy(&rangeLimitInput, message + 2, 2);
       rangeLimitInput = constrain(rangeLimitInput, 0, 10000);
       rangeLimitInput = map(rangeLimitInput, 0, 10000, rangeLimitHardMin, rangeLimitHardMax);
       byte selectedRange = message[1];
-      enum { MIN_RANGE, MAX_RANGE };
       switch (selectedRange) {
-        case MIN_RANGE:
+        case RangeType::MIN_RANGE:
           rangeLimitUserMin = rangeLimitInput;
           break;
-        case MAX_RANGE:
+        case RangeType::MAX_RANGE:
           rangeLimitUserMax = rangeLimitInput;
           break;
       }
@@ -283,14 +260,14 @@ void parseBinaryMessage(esp_websocket_event_data_t* data) {
       break;
     }
 
-    case SET_HOMING_SPEED: {
+    case CommandType::SET_HOMING_SPEED: {
       u32_t homingSpeedInputHz;
       memcpy(&homingSpeedInputHz, message + 1, 4);
       homingSpeedHz = min(globalSpeedLimitHz, homingSpeedInputHz);
       break;
     }
 
-    case SET_HOMING_TRIGGER: {
+    case CommandType::SET_HOMING_TRIGGER: {
       float homingTriggerInput;
       memcpy(&homingTriggerInput, message + 1, 4);
       powerAvgRangeMultiplier = constrain(homingTriggerInput, 0.1, 10);
@@ -300,7 +277,7 @@ void parseBinaryMessage(esp_websocket_event_data_t* data) {
       break;
     }
 
-    case SMOOTH_MOVE: {
+    case CommandType::SMOOTH_MOVE: {
       if (messageLength != 10)
         break;
       memcpy(&smoothMoveCommand, message + 1, 9);
@@ -333,12 +310,12 @@ static void websocket_event_handler(void* arg, esp_event_base_t event_base, int3
   switch (event_id) {
     case WEBSOCKET_EVENT_CONNECTED:
       Serial.println("Connected to WebSocket Server");
-      setLEDStatus(LED_CONNECTED);  // Update LED status
-      sendResponse(CONNECTION);
+      setLEDStatus(LEDStatus::LED_CONNECTED);  // Update LED status
+      sendResponse(CommandType::CONNECTION);
       break;
     case WEBSOCKET_EVENT_DISCONNECTED:
       Serial.println("Disconnected from WebSocket Server");
-      setLEDStatus(LED_ERROR);  // Update LED status
+      setLEDStatus(LEDStatus::LED_ERROR);  // Update LED status
       break;
     case WEBSOCKET_EVENT_DATA:
       if (data->op_code == 1) {
@@ -387,7 +364,7 @@ void setup() {
   delay(400);
 
   Serial.println("-- OSSM Ready! --");
-  sendResponse(CONNECTION);
+  sendResponse(CommandType::CONNECTION);
 }
 
 
@@ -434,7 +411,7 @@ void loop() {
     case MovementMode::MODE_HOMING: {
       if (stepper->getCurrentPosition() == homingTargetPosition) {
         movementMode = MovementMode::MODE_IDLE;
-        sendResponse(HOMING);
+        sendResponse(CommandType::HOMING);
       } else {
         stepper->setSpeedInHz(min(homingSpeedHz, globalSpeedLimitHz));
         stepper->moveTo(homingTargetPosition);
@@ -448,7 +425,7 @@ void loop() {
         if (elapsed >= smoothMoveCommand.endTimeMs) {
           smoothMoveActive = false;
           movementMode = MovementMode::MODE_IDLE;
-          sendResponse(SMOOTH_MOVE);
+          sendResponse(CommandType::SMOOTH_MOVE);
         } else {
           processStroke(&smoothMoveCommand, elapsed);
         }

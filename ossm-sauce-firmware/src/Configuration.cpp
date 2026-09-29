@@ -16,7 +16,7 @@ bool breatheDirection = true;
 uint8_t ledBrightness = 25;  // 0-255, adjust as needed
 
 // LED status tracking
-LEDStatus currentLEDStatus = LED_OFF;
+LEDStatus currentLEDStatus = LEDStatus::LED_OFF;
 
 void initializeLED() {
   FastLED.addLeds<LED_TYPE, LED_PIN, COLOR_ORDER>(leds, NUM_LEDS);
@@ -50,11 +50,11 @@ void updateLED() {
   auto now = millis();
   
   switch (currentLEDStatus) {
-    case LED_OFF:
+    case LEDStatus::LED_OFF:
       setLEDColor(COLOR_OFF);
       break;
       
-    case LED_WAITING_CONFIG:
+    case LEDStatus::LED_WAITING_CONFIG:
       // Breathing blue effect
       if (now - lastLEDUpdate >= 20) {  // Update every 20ms for smooth breathing
         if (breatheDirection) {
@@ -77,7 +77,7 @@ void updateLED() {
       }
       break;
       
-    case LED_CONFIG_MODE:
+    case LEDStatus::LED_CONFIG_MODE:
       // Pulsing purple
       if (now - lastLEDUpdate >= 500) {  // 500ms pulse
         static bool pulseState = false;
@@ -87,11 +87,11 @@ void updateLED() {
       }
       break;
       
-    case LED_CONNECTING:
+    case LEDStatus::LED_CONNECTING:
       setLEDColor(COLOR_CONNECTING);
       break;
       
-    case LED_CONNECTED:
+    case LEDStatus::LED_CONNECTED:
       // Quick green flash sequence then off
       if (now - lastLEDUpdate < 200) {
         setLEDColor(COLOR_CONNECTED);
@@ -106,7 +106,7 @@ void updateLED() {
       }
       break;
       
-    case LED_ERROR:
+    case LEDStatus::LED_ERROR:
       // Flashing red
       if (now - lastLEDUpdate >= 300) {  // 300ms flash
         static bool errorState = false;
@@ -174,7 +174,7 @@ String addDefaultPortIfMissing(String address) {
 
 bool testWebSocketConnection(String address) {
   Serial.println("Testing WebSocket connection to: " + address);
-  currentLEDStatus = LED_CONNECTING;
+  currentLEDStatus = LEDStatus::LED_CONNECTING;
   
   Serial.println("Testing connection with independent client...");
   
@@ -184,7 +184,7 @@ bool testWebSocketConnection(String address) {
   
   if (!testClient) {
     Serial.println("Failed to initialize test client");
-    currentLEDStatus = LED_ERROR;
+    currentLEDStatus = LEDStatus::LED_ERROR;
     return false;
   }
   
@@ -208,12 +208,12 @@ bool testWebSocketConnection(String address) {
   
   if (connected) {
     Serial.println("✓ Connection successful!");
-    currentLEDStatus = LED_CONNECTED;
+    currentLEDStatus = LEDStatus::LED_CONNECTED;
     delay(1000);
     return true;
   } else {
     Serial.println("✗ Connection failed!");
-    currentLEDStatus = LED_ERROR;
+    currentLEDStatus = LEDStatus::LED_ERROR;
     delay(1000);
     return false;
   }
@@ -233,7 +233,7 @@ String getSerialInput(String prompt) {
 
 
 void showConfigMenu() {
-  currentLEDStatus = LED_CONFIG_MODE;
+  currentLEDStatus = LEDStatus::LED_CONFIG_MODE;
   
   Serial.println("");
   Serial.println("=================================");
@@ -313,13 +313,13 @@ void handleConfigMenu() {
       
       if (wsClient != nullptr && esp_websocket_client_is_connected(wsClient)) {
         Serial.println("  Status: ✓ Connected");
-        currentLEDStatus = LED_CONNECTED;
+        currentLEDStatus = LEDStatus::LED_CONNECTED;
       } else if (wsClient != nullptr) {
         Serial.println("  Status: ✗ Disconnected");
-        currentLEDStatus = LED_ERROR;
+        currentLEDStatus = LEDStatus::LED_ERROR;
       } else {
         Serial.println("  Status: Not initialized");
-        currentLEDStatus = LED_ERROR;
+        currentLEDStatus = LEDStatus::LED_ERROR;
       }
       Serial.println("");
       
@@ -331,7 +331,7 @@ void handleConfigMenu() {
       Serial.println("");
       
       delay(2000);
-      currentLEDStatus = LED_CONFIG_MODE;
+      currentLEDStatus = LEDStatus::LED_CONFIG_MODE;
       
       Serial.println("Press any key to return to menu...");
       while (!Serial.available()) {
@@ -360,7 +360,7 @@ void handleConfigMenu() {
         Serial.println("WebSocket server address saved!");
         Serial.println("Device will restart to apply new WebSocket settings...");
         
-        currentLEDStatus = LED_CONNECTED;
+        currentLEDStatus = LEDStatus::LED_CONNECTED;
         delay(1500);
         
         ESP.restart();
@@ -372,7 +372,7 @@ void handleConfigMenu() {
         Serial.println("  myserver.local       (will use port 8008)");
         Serial.println("  myserver.local:3000  (custom port)");
         
-        currentLEDStatus = LED_ERROR;
+        currentLEDStatus = LEDStatus::LED_ERROR;
         delay(1000);
       }
 
@@ -407,11 +407,11 @@ void handleConfigMenu() {
         Serial.println("Homing sensitivity updated to: " + String(powerAvgRangeMultiplier));
         Serial.println("Changes will take effect on next homing cycle.");
         
-        currentLEDStatus = LED_CONNECTED;
+        currentLEDStatus = LEDStatus::LED_CONNECTED;
         delay(1500);
       } else {
         Serial.println("Invalid sensitivity value! Please enter a value between 0.1 and 10.0");
-        currentLEDStatus = LED_ERROR;
+        currentLEDStatus = LEDStatus::LED_ERROR;
         delay(1000);
       }
       
@@ -434,7 +434,7 @@ void handleConfigMenu() {
         Serial.println("Motor direction set to: Normal");
         Serial.println("Changes will take effect during next homing cycle.");
         
-        currentLEDStatus = LED_CONNECTED;
+        currentLEDStatus = LEDStatus::LED_CONNECTED;
         delay(1500);
         
       } else if (directionChoice == "2") {
@@ -442,7 +442,7 @@ void handleConfigMenu() {
         Serial.println("Motor direction set to: Reversed");
         Serial.println("Changes will take effect during next homing cycle.");
         
-        currentLEDStatus = LED_CONNECTED;
+        currentLEDStatus = LEDStatus::LED_CONNECTED;
         delay(1500);
         
       } else if (directionChoice == "3") {
@@ -450,7 +450,7 @@ void handleConfigMenu() {
         
       } else {
         Serial.println("Invalid choice! Motor direction unchanged.");
-        currentLEDStatus = LED_ERROR;
+        currentLEDStatus = LEDStatus::LED_ERROR;
         delay(1000);
       }
       
@@ -479,7 +479,7 @@ void handleConfigMenu() {
     showConfigMenu();  // Show menu again after most operations
   }
   
-  currentLEDStatus = LED_OFF;
+  currentLEDStatus = LEDStatus::LED_OFF;
 }
 
 
@@ -489,7 +489,7 @@ bool checkForConfigMode() {
     return false;
   }
 
-  currentLEDStatus = LED_WAITING_CONFIG;
+  currentLEDStatus = LEDStatus::LED_WAITING_CONFIG;
   
   Serial.println("");
   Serial.println("Press 'c' within 5 seconds to enter configuration mode...");
@@ -511,14 +511,14 @@ bool checkForConfigMode() {
     delay(50);
   }
   
-  currentLEDStatus = LED_OFF;
+  currentLEDStatus = LEDStatus::LED_OFF;
   Serial.println("Continuing with startup...");
   return false;
 }
 
 bool connectToWiFiInternal() {
   WiFi.mode(WIFI_STA);
-  currentLEDStatus = LED_CONNECTING;
+  currentLEDStatus = LEDStatus::LED_CONNECTING;
   
   Serial.println("");
   Serial.println("-- CONNECTING TO WIFI --");
@@ -544,7 +544,7 @@ bool connectToWiFiInternal() {
   }
 
   if (WiFi.status() != WL_CONNECTED) {
-    currentLEDStatus = LED_ERROR;
+    currentLEDStatus = LEDStatus::LED_ERROR;
     Serial.println("");
     Serial.println("No WiFi connection.");
     Serial.println(WiFi.status());
@@ -552,13 +552,13 @@ bool connectToWiFiInternal() {
     return false;
   }
 
-  currentLEDStatus = LED_CONNECTED;
+  currentLEDStatus = LEDStatus::LED_CONNECTED;
   Serial.println("");
   Serial.println("");
   Serial.println("-- WiFi connected! --");
   Serial.println("");
   delay(500);
-  currentLEDStatus = LED_OFF;
+  currentLEDStatus = LEDStatus::LED_OFF;
 
   return true;
 }
@@ -618,7 +618,7 @@ String constructWebSocketAddress() {
 
 void connectToWebSocketServer() {
   String serverAddress = constructWebSocketAddress();
-  currentLEDStatus = LED_CONNECTING;
+  currentLEDStatus = LEDStatus::LED_CONNECTING;
   
   Serial.println("Connecting to: " + serverAddress);
   
@@ -629,7 +629,7 @@ void connectToWebSocketServer() {
     Serial.println("WebSocket client initialized");
   } else {
     Serial.println("Failed to initialize WebSocket client");
-    currentLEDStatus = LED_ERROR;
+    currentLEDStatus = LEDStatus::LED_ERROR;
     return;
   }
 
@@ -646,11 +646,11 @@ void connectToWebSocketServer() {
 
   if (esp_websocket_client_is_connected(wsClient)) {
     Serial.println("WebSocket client connected successfully");
-    currentLEDStatus = LED_CONNECTED;
+    currentLEDStatus = LEDStatus::LED_CONNECTED;
     esp_websocket_client_send_text(wsClient, "Hello WebSocket", strlen("Hello WebSocket"), portMAX_DELAY);
   } else {
     Serial.println("Failed to connect to WebSocket server");
-    currentLEDStatus = LED_ERROR;
+    currentLEDStatus = LEDStatus::LED_ERROR;
     
     // Offer to enter config mode on connection failure
     Serial.println("Would you like to update the WebSocket server address? (y/n)");

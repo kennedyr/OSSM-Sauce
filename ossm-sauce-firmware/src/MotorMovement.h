@@ -1,5 +1,4 @@
-#ifndef MOTOR_MOVEMENT_H
-#define MOTOR_MOVEMENT_H
+#pragma once
 
 #include "FastAccelStepper.h"
 #include "types/Direction.h"
@@ -32,5 +31,3 @@ void initializeMotor();
 uint32_t getMoveBaseSpeedHz(StrokeCommand stroke, uint32_t moveDuration, bool useFullUserRange = false);
 void processSafeAccel();
 void processStroke(StrokeCommand* stroke, uint32_t elapsedTimeMs);
-
-#endif
