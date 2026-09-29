@@ -2,13 +2,15 @@
 #include "Homing.h"
 #include "Configuration.h"
 #include "MotorMovement.h"
+#include "types/defines.h"
 
-float powerAvgRangeMultiplier = 1.5; // Raise to decrease, or lower to increase sensitivity of sensorless homing
+// Raise to decrease, or lower to increase sensitivity of sensorless homing
+float powerAvgRangeMultiplier = POWER_AVG_RANGE_MULTIPLIER;
 
 namespace {
-  const int outliersSampleSize = 10;
-  const int powerSampleSize = 10;
-  const int deltaSampleLength = 5000;
+  const int outliersSampleSize = OUTLIERS_SAMPLE_SIZE;
+  const int powerSampleSize = POWER_SAMPLE_SIZE;
+  const int deltaSampleLength = DELTA_SAMPLE_LENGTH;
 
   float powerAvgRange;
   float powerEMAFast;
@@ -20,7 +22,7 @@ namespace {
   float getPowerReading() {
     float sum = 0;
     for (int i = 0; i < powerSampleSize; i++)
-      sum += analogRead(powerSensorPin);
+      sum += analogRead(POWER_SENSOR_PIN);
     float sampleAverage = sum / powerSampleSize;
 
     powerEMAFast = ((sampleAverage - powerEMAFast) * 0.1) + powerEMAFast;
@@ -50,9 +52,9 @@ namespace {
     powerEMASlowDoubleSmooth = 0;
 
     // Relax motor
-    digitalWrite(motorEnablePin, HIGH);
+    digitalWrite(MOTOR_ENABLE_PIN, HIGH);
     delay(600);
-    digitalWrite(motorEnablePin, LOW);
+    digitalWrite(MOTOR_ENABLE_PIN, LOW);
     delay(100);
 
     stepper->setAcceleration(180000);
@@ -136,7 +138,7 @@ namespace {
 
     // Lock motor movement
     stepper->setAutoEnable(false);
-    digitalWrite(motorEnablePin, LOW);
+    digitalWrite(MOTOR_ENABLE_PIN, LOW);
 
     // Set hard limits
     float hardLimitBuffer = abs(limitPhysicalMax - limitPhysicalMin) * 0.06;

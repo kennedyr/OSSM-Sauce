@@ -2,6 +2,7 @@
 #include "MotorMovement.h"
 #include "secrets.h"
 #include "Homing.h"
+#include "types/defines.h"
 
 // Global variables
 esp_websocket_client_config_t wsConfig;
@@ -38,7 +39,7 @@ void initializeConfiguration() {
     preferences.begin("ossm_sauce");
 
     // Set sensorless homing sensitivity
-    powerAvgRangeMultiplier = preferences.getFloat("homing_trigger", 1.5);
+    powerAvgRangeMultiplier = preferences.getFloat("homing_trigger", POWER_AVG_RANGE_MULTIPLIER);
   }
   
   Serial.println("");

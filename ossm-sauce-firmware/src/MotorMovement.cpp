@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include "MotorMovement.h"
 #include "Configuration.h"
+#include "types/defines.h"
 
 FastAccelStepperEngine engine = FastAccelStepperEngine();
 FastAccelStepper* stepper = NULL;
@@ -29,14 +30,14 @@ Vibration vibration;
 
 void initializeMotor() {
   engine.init();
-  stepper = engine.stepperConnectToPin(motorStepPin);
+  stepper = engine.stepperConnectToPin(MOTOR_STEP_PIN);
 
   Serial.println((unsigned int)stepper);
   Serial.println((unsigned int)&engine);
 
   if (stepper) {
-    stepper->setDirectionPin(motorDirectionPin);
-    stepper->setEnablePin(motorEnablePin);
+    stepper->setDirectionPin(MOTOR_DIRECTION_PIN);
+    stepper->setEnablePin(MOTOR_ENABLE_PIN);
   } else {
     Serial.println("Stepper Not initialized!");
     delay(1000);

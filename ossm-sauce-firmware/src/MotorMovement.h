@@ -7,13 +7,6 @@
 #include "types/StrokeCommand.h"
 #include "types/Vibration.h"
 
-#define motorDirectionPin 27
-#define motorEnablePin 26
-#define motorStepPin 14
-#define motorStopPin 19
-#define limitSwitchPin 12
-#define powerSensorPin 36
-
 extern FastAccelStepper* stepper;
 extern int rangeLimitHardMin;
 extern int rangeLimitHardMax;
