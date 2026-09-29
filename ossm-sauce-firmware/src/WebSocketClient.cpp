@@ -63,7 +63,7 @@ bool connectToWebSocketServer(esp_event_handler_t websocket_event_handler) {
   } else {
     Serial.println("Failed to initialize WebSocket client");
     setLEDStatus(LEDStatus::LED_ERROR);
-    return;
+    return false;
   }
 
   esp_websocket_client_start(wsClient);
