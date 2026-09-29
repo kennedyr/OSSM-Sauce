@@ -1,11 +1,15 @@
-#include "Configuration.h"
-#include "MotorMovement.h"
+#include <Arduino.h>
+
 #include "secrets.h"
-#include "Homing.h"
 #include "types/defines.h"
+#include "types/LEDStatus.h"
+
+#include "Configuration.h"
+#include "Homing.h"
 #include "LEDStatus.h"
-#include "WifiClient.h"
+#include "MotorMovement.h"
 #include "WebSocketClient.h"
+#include "WifiClient.h"
 
 Preferences preferences;
 

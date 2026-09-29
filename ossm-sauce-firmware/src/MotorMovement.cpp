@@ -1,7 +1,10 @@
 #include <Arduino.h>
-#include "MotorMovement.h"
-#include "Configuration.h"
+
 #include "types/defines.h"
+#include "types/Direction.h"
+
+#include "Configuration.h"
+#include "MotorMovement.h"
 
 FastAccelStepperEngine engine = FastAccelStepperEngine();
 FastAccelStepper* stepper = NULL;

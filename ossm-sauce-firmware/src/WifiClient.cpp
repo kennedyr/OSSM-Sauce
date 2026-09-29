@@ -1,7 +1,10 @@
-#include "LEDStatus.h"
+#include <Arduino.h>
 #include <WiFi.h>
-#include "WifiClient.h"
+
 #include "secrets.h"
+
+#include "LEDStatus.h"
+#include "WifiClient.h"
 
 String ssid = WIFI_SSID;
 String password = WIFI_PASSWORD;

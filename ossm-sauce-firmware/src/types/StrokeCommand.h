@@ -1,8 +1,9 @@
 #pragma once
 
 #include <Arduino.h>
-#include "TransType.h"
+
 #include "EaseType.h"
+#include "TransType.h"
 
 struct StrokeCommand {
   uint32_t endTimeMs;

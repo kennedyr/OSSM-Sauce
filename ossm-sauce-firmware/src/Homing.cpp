@@ -1,8 +1,10 @@
 #include <Arduino.h>
-#include "Homing.h"
-#include "Configuration.h"
-#include "MotorMovement.h"
+
 #include "types/defines.h"
+
+#include "Configuration.h"
+#include "Homing.h"
+#include "MotorMovement.h"
 
 // Raise to decrease, or lower to increase sensitivity of sensorless homing
 float powerAvgRangeMultiplier = POWER_AVG_RANGE_MULTIPLIER;

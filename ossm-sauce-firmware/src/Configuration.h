@@ -1,7 +1,6 @@
 #pragma once
 
 #include <Preferences.h>
-#include "types/LEDStatus.h"
 
 #define CONFIG_TIMEOUT_MS 5000
 

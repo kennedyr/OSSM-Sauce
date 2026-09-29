@@ -1,7 +1,7 @@
 #pragma once
 
 #include "FastAccelStepper.h"
-#include "types/Direction.h"
+
 #include "types/LoopPhase.h"
 #include "types/MovementMode.h"
 #include "types/StrokeCommand.h"

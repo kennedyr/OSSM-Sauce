@@ -1,6 +1,9 @@
+#include <Arduino.h>
 #include <FastLED.h>
-#include "LEDStatus.h"
+
 #include "types/defines.h"
+
+#include "LEDStatus.h"
 
 namespace {
   const CRGB COLOR_OFF = CRGB::Black;

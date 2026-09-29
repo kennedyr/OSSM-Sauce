@@ -1,10 +1,15 @@
+#include <Arduino.h>
+#include "esp_websocket_client.h"
+
+#include "secrets.h"
+#include "types/Response.h"
+
 #include "LEDStatus.h"
 #include "WebsocketClient.h"
-#include "secrets.h"
 
-// Global variables
-esp_websocket_client_handle_t wsClient;
 String websocketAddress = WS_SERVER;
+
+esp_websocket_client_handle_t wsClient;
 
 WebSocketStatus getWebSocketStatus() {
   if (wsClient != nullptr && esp_websocket_client_is_connected(wsClient)) {
@@ -87,4 +92,17 @@ bool connectToWebSocketServer(esp_event_handler_t websocket_event_handler) {
   Serial.println("Failed to connect to WebSocket server");
   setLEDStatus(LEDStatus::LED_ERROR);
   return false;
+}
+
+void sendResponse(CommandType responseCommand) {
+  Response responseMessage;
+  int messageSize = sizeof(responseMessage);
+  responseMessage.responseType = responseCommand;
+  char message[messageSize];
+  memcpy(message, (char*)&responseMessage, messageSize);
+  esp_websocket_client_send_bin(wsClient, message, messageSize, portMAX_DELAY);
+}
+
+void sendTextResponse(char* message, int messageSize) {
+  esp_websocket_client_send_text(wsClient, message, messageSize, portMAX_DELAY);
 }

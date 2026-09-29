@@ -1,15 +1,17 @@
 #include <Arduino.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
-#include "MotorMovement.h"
-#include "Configuration.h"
-#include "Homing.h"
+
 #include "types/CommandType.h"
 #include "types/Response.h"
 #include "types/RangeType.h"
+
+#include "Configuration.h"
+#include "Homing.h"
 #include "LEDStatus.h"
-#include "WifiClient.h"
+#include "MotorMovement.h"
 #include "WebSocketClient.h"
+#include "WifiClient.h"
 
 unsigned long playStartTime;
 unsigned long playTimeMs;
@@ -61,21 +63,6 @@ void startNextMove() {
   activeMove.baseSpeedHz = getMoveBaseSpeedHz(activeMove, durationMs);
   activeMove.active = true;
 }
-
-
-void sendResponse(CommandType responseCommand) {
-  Response responseMessage;
-  int messageSize = sizeof(responseMessage);
-  responseMessage.responseType = responseCommand;
-  char message[messageSize];
-  memcpy(message, (char*)&responseMessage, messageSize);
-  esp_websocket_client_send_bin(wsClient, message, messageSize, portMAX_DELAY);
-}
-
-void sendTextResponse(char* message, int messageSize) {
-  esp_websocket_client_send_text(wsClient, message, messageSize, portMAX_DELAY);
-}
-
 
 void parseBinaryMessage(esp_websocket_event_data_t* data) {
   byte* message = (byte*)data->data_ptr;
