@@ -8,6 +8,7 @@
 #include "types/Response.h"
 #include "types/RangeType.h"
 #include "LEDStatus.h"
+#include "WifiClient.h"
 
 unsigned long playStartTime;
 unsigned long playTimeMs;

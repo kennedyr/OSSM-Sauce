@@ -4,6 +4,7 @@
 #include "Homing.h"
 #include "types/defines.h"
 #include "LEDStatus.h"
+#include "WifiClient.h"
 
 // Global variables
 esp_websocket_client_config_t wsConfig;
@@ -13,12 +14,14 @@ Preferences preferences;
 void initializeConfiguration() {
   // Initialize RGB LED first
   initializeLED();
-  
+
   if (enablePreferences) {
     preferences.begin("ossm_sauce");
 
     // Set sensorless homing sensitivity
     powerAvgRangeMultiplier = preferences.getFloat("homing_trigger", POWER_AVG_RANGE_MULTIPLIER);
+    ssid = preferences.getString("wifi_ssid", WIFI_SSID);
+    password = preferences.getString("wifi_pass", WIFI_PASSWORD);
   }
   
   Serial.println("");
@@ -182,28 +185,7 @@ void handleConfigMenu() {
       Serial.println("=================================");
       Serial.println("");
       
-      Serial.println("WiFi Network:");
-      Serial.println("  SSID: " + WiFi.SSID());
-      
-      int rssi = WiFi.RSSI();
-      Serial.println("  Signal Strength: " + String(rssi) + " dBm");
-      if (rssi > -50) {
-        Serial.println("    (Excellent signal)");
-      } else if (rssi > -60) {
-        Serial.println("    (Good signal)");
-      } else if (rssi > -70) {
-        Serial.println("    (Fair signal)");
-      } else {
-        Serial.println("    (Weak signal)");
-      }
-      
-      Serial.println("  IP Address: " + WiFi.localIP().toString());
-      Serial.println("  Gateway: " + WiFi.gatewayIP().toString());
-      Serial.println("  Subnet Mask: " + WiFi.subnetMask().toString());
-      Serial.println("  DNS Server: " + WiFi.dnsIP().toString());
-      Serial.println("  MAC Address: " + WiFi.macAddress());
-      Serial.println("  Channel: " + String(WiFi.channel()));
-      Serial.println("");
+      printWiFiDetails();
       
       Serial.println("WebSocket Connection:");
       String currentServer = preferences.getString("ws_server", "Not configured");
@@ -412,74 +394,6 @@ bool checkForConfigMode() {
   setLEDStatus(LEDStatus::LED_OFF);
   Serial.println("Continuing with startup...");
   return false;
-}
-
-bool connectToWiFiInternal() {
-  WiFi.mode(WIFI_STA);
-  setLEDStatus(LEDStatus::LED_CONNECTING);
-  
-  Serial.println("");
-  Serial.println("-- CONNECTING TO WIFI --");
-  Serial.println("--     PLEASE WAIT    --");
-  Serial.println("");
-
-  String ssid = WIFI_SSID;
-  if (enablePreferences && preferences.isKey("wifi_ssid")) {
-    ssid = preferences.getString("wifi_ssid");
-  }
-
-  String password = WIFI_PASSWORD;
-  if (enablePreferences && preferences.isKey("wifi_pass")) {
-    password = preferences.getString("wifi_pass");
-  }
-
-  WiFi.begin(ssid.c_str(), password.c_str());
-  
-  for (int i = 0; i < 10 && WiFi.status() != WL_CONNECTED; i++) {
-    Serial.print(".");
-    updateLED();
-    delay(1000);
-  }
-
-  if (WiFi.status() != WL_CONNECTED) {
-    setLEDStatus(LEDStatus::LED_ERROR);
-    Serial.println("");
-    Serial.println("No WiFi connection.");
-    Serial.println(WiFi.status());
-    Serial.println("");
-    return false;
-  }
-
-  setLEDStatus(LEDStatus::LED_CONNECTED);
-  Serial.println("");
-  Serial.println("");
-  Serial.println("-- WiFi connected! --");
-  Serial.println("");
-  delay(500);
-  setLEDStatus(LEDStatus::LED_OFF);
-
-  return true;
-}
-
-void connectToWiFi() {
-  bool success = connectToWiFiInternal();
-
-  if (!success) {
-    // Offer to enter config mode on connection failure
-    Serial.println("Would you like to update the Wifi connection? (y/n)");
-    delay(4000);
-    
-    if (Serial.available()) {
-      String input = Serial.readString();
-      input.trim();
-      input.toLowerCase();
-      if (input == "y") {
-        handleConfigMenu();
-        // Try connecting again after config
-        connectToWiFiInternal();
-      }
-    }
-  }
 }
 
 String constructWebSocketAddress() {
