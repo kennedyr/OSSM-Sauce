@@ -1,8 +1,5 @@
-#ifndef HOMING_H
-#define HOMING_H
+#pragma once
 
 extern float powerAvgRangeMultiplier;
 
 void sensorlessHoming();
-
-#endif

@@ -27,7 +27,6 @@ uint32_t homingSpeedHz = 1000;
 
 Vibration vibration;
 
-
 void initializeMotor() {
   engine.init();
   stepper = engine.stepperConnectToPin(motorStepPin);
@@ -38,7 +37,6 @@ void initializeMotor() {
   if (stepper) {
     stepper->setDirectionPin(motorDirectionPin);
     stepper->setEnablePin(motorEnablePin);
-    stepper->setForwardPlanningTimeInMs(50);
   } else {
     Serial.println("Stepper Not initialized!");
     delay(1000);
@@ -52,75 +50,73 @@ void initializeMotor() {
 
 double exponentEasing(double weight, EaseType easing, int exponent) {
   switch (easing) {
-    case EASE_IN:
+    case EaseType::EASE_IN:
       return pow(weight, exponent);
-    case EASE_OUT:
+    case EaseType::EASE_OUT:
       return pow(weight - 1, exponent);
-    case EASE_IN_OUT:
+    case EaseType::EASE_IN_OUT:
       return pow((1 - abs(2 * weight - 1)), exponent);
-    case EASE_OUT_IN:
+    case EaseType::EASE_OUT_IN:
       return pow((1 - abs(2 * weight - 1)) - 1, exponent);
     default:
       return 0;
   }
 }
 
-
 double interpolate(double weight, TransType transType, EaseType easeType) {
   switch (transType) {
-    case TRANS_LINEAR:
+    case TransType::TRANS_LINEAR:
       return 1;
 
-    case TRANS_SINE:
+    case TransType::TRANS_SINE:
       switch (easeType) {
-        case EASE_IN:
+        case EaseType::EASE_IN:
           return 1 - cos(weight * PI * 0.5);
-        case EASE_OUT:
+        case EaseType::EASE_OUT:
           return 1 - sin(weight * PI * 0.5);
-        case EASE_IN_OUT:
+        case EaseType::EASE_IN_OUT:
           return 1 - cos((1 - abs(2 * weight - 1)) * PI * 0.5);
-        case EASE_OUT_IN:
+        case EaseType::EASE_OUT_IN:
           return 1 - sin((1 - abs(2 * weight - 1)) * PI * 0.5);
       }
 
-    case TRANS_CIRC:
+    case TransType::TRANS_CIRC:
       switch (easeType) {
-        case EASE_IN:
+        case EaseType::EASE_IN:
           return 1 - sqrt(1 - pow(weight, 2));
-        case EASE_OUT:
+        case EaseType::EASE_OUT:
           return 1 - sqrt(1 - pow(weight - 1, 2));
-        case EASE_IN_OUT:
+        case EaseType::EASE_IN_OUT:
           return 1 - sqrt(1 - pow((1 - abs(2 * weight - 1)), 2));
-        case EASE_OUT_IN:
+        case EaseType::EASE_OUT_IN:
           return 1 - sqrt(1 - pow((1 - abs(2 * weight - 1)) - 1, 2));
       }
 
-    case TRANS_EXPO:
+    case TransType::TRANS_EXPO:
       switch (easeType) {
-        case EASE_IN:
+        case EaseType::EASE_IN:
           return pow(2, 10 * (weight - 1));
-        case EASE_OUT:
+        case EaseType::EASE_OUT:
           return pow(2, -10 * weight);
-        case EASE_IN_OUT:
+        case EaseType::EASE_IN_OUT:
           return pow(2, 10 * ((1 - abs(2 * weight - 1)) - 1));
-        case EASE_OUT_IN:
+        case EaseType::EASE_OUT_IN:
           return pow(2, -10 * (1 - abs(2 * weight - 1)));
       }
 
-    case TRANS_QUAD:
+    case TransType::TRANS_QUAD:
       return exponentEasing(weight, easeType, 2);
-    case TRANS_CUBIC:
+    case TransType::TRANS_CUBIC:
       return abs(exponentEasing(weight, easeType, 3));
-    case TRANS_QUART:
+    case TransType::TRANS_QUART:
       return exponentEasing(weight, easeType, 4);
-    case TRANS_QUINT:
+    case TransType::TRANS_QUINT:
       return abs(exponentEasing(weight, easeType, 5));
 
     default:
       return 0;
   }
 }
-
 
 // Amplify base move speed to match traversal time with linear move
 uint32_t getMoveBaseSpeedHz(StrokeCommand stroke, uint32_t moveDuration, bool useFullUserRange) {
@@ -150,17 +146,16 @@ uint32_t getMoveBaseSpeedHz(StrokeCommand stroke, uint32_t moveDuration, bool us
   }
 }
 
-
 void processSafeAccel() {
   int32_t currentPosition = stepper->getCurrentPosition();
   if (currentPosition < previousStrokePosition) {
-    if (movementDirection == OUT)
+    if (movementDirection == Direction::OUT)
       applyAcceleration = true;
-    movementDirection = IN;
+    movementDirection = Direction::IN;
   } else if (currentPosition > previousStrokePosition) {
     if (movementDirection == IN)
       applyAcceleration = true;
-    movementDirection = OUT;
+    movementDirection = Direction::OUT;
   }
   previousStrokePosition = currentPosition;
   if (applyAcceleration) {
@@ -172,7 +167,6 @@ void processSafeAccel() {
     stepper->applySpeedAcceleration();
   }
 }
-
 
 void processStroke(StrokeCommand* stroke, uint32_t elapsedTimeMs) {
   double percentage = elapsedTimeMs * stroke->durationReciprocal;

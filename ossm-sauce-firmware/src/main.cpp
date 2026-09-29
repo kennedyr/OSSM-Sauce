@@ -100,7 +100,7 @@ void parseBinaryMessage(esp_websocket_event_data_t* data) {
   byte* message = (byte*)data->data_ptr;
   size_t messageLength = data->data_len;
 
-  if (movementMode == MODE_HOMING)
+  if (movementMode == MovementMode::MODE_HOMING)
     return;
 
   auto now = millis();
@@ -146,12 +146,12 @@ void parseBinaryMessage(esp_websocket_event_data_t* data) {
         loopPull.durationReciprocal = 1.0 / loopPull.endTimeMs;
         loopPull.baseSpeedHz = getMoveBaseSpeedHz(loopPull, loopPull.endTimeMs, true);
       }
-      movementMode = MODE_LOOP;
+      movementMode = MovementMode::MODE_LOOP;
       break;
     }
 
     case POSITION: {
-      // if (movementMode != MODE_POSITION)
+      // if (movementMode != MovementMode::MODE_POSITION)
         // break;
       u32_t inputPosition;
       memcpy(&inputPosition, message + 1, 4);
@@ -195,12 +195,12 @@ void parseBinaryMessage(esp_websocket_event_data_t* data) {
       } else if (vibration.duration < 0) {
         vibration.timed = false;
       } else {
-        movementMode = MODE_IDLE;
+        movementMode = MovementMode::MODE_IDLE;
         break;
       }
 
       processSafeAccel();
-      movementMode = MODE_VIBRATE;
+      movementMode = MovementMode::MODE_VIBRATE;
       break;
     }
 
@@ -214,13 +214,13 @@ void parseBinaryMessage(esp_websocket_event_data_t* data) {
     }
 
     case PAUSE: {
-      movementMode = MODE_IDLE;
+      movementMode = MovementMode::MODE_IDLE;
       stepper->stopMove();
       break;
     }
 
     case RESET: {
-      movementMode = MODE_IDLE;
+      movementMode = MovementMode::MODE_IDLE;
       playTimeMs = 0;
       xQueueReset(moveQueue);
       moveQueueIsEmpty = true;
@@ -232,7 +232,7 @@ void parseBinaryMessage(esp_websocket_event_data_t* data) {
       memcpy(&inputPosition, message + 1, 4);
       int constrainedPosition = constrain(inputPosition, 0, 10000);
       homingTargetPosition = map(constrainedPosition, 0, 10000, rangeLimitUserMin, rangeLimitUserMax);
-      movementMode = MODE_HOMING;
+      movementMode = MovementMode::MODE_HOMING;
       break;
     }
 
@@ -270,7 +270,7 @@ void parseBinaryMessage(esp_websocket_event_data_t* data) {
           rangeLimitUserMax = rangeLimitInput;
           break;
       }
-      if (movementMode == MODE_LOOP) {
+      if (movementMode == MovementMode::MODE_LOOP) {
         if (loopPush.endTimeMs != 0) {
           loopPush.targetPosition = rangeLimitUserMax;
           loopPush.baseSpeedHz = getMoveBaseSpeedHz(loopPush, loopPush.endTimeMs, true);
@@ -311,7 +311,7 @@ void parseBinaryMessage(esp_websocket_event_data_t* data) {
       smoothMoveCommand.baseSpeedHz = getMoveBaseSpeedHz(smoothMoveCommand, smoothMoveCommand.endTimeMs);
       smoothMoveStartTime = now;
       smoothMoveActive = true;
-      movementMode = MODE_SMOOTH_MOVE;
+      movementMode = MovementMode::MODE_SMOOTH_MOVE;
       break;
     }
   }
@@ -396,7 +396,7 @@ void loop() {
   updateLED();
 
   switch (movementMode) {
-    case MODE_MOVE: {
+    case MovementMode::MODE_MOVE: {
       playTimeMs = now - playStartTime;
       if (playTimeMs >= activeMove.endTimeMs) {
         startNextMove();
@@ -407,33 +407,33 @@ void loop() {
       break;
     }
 
-    case MODE_LOOP: {
+    case MovementMode::MODE_LOOP: {
       playTimeMs = now - playStartTime;
-      StrokeCommand* loopPhase = (activeLoopPhase == PUSH) ? &loopPush : &loopPull;
+      StrokeCommand* loopPhase = (activeLoopPhase == LoopPhase::PUSH) ? &loopPush : &loopPull;
       if (playTimeMs <= loopPhase->endTimeMs) {
         processStroke(loopPhase, playTimeMs);
       } else {
-        activeLoopPhase = (activeLoopPhase == PUSH) ? PULL : PUSH;
+        activeLoopPhase = (activeLoopPhase == LoopPhase::PUSH) ? LoopPhase::PULL : LoopPhase::PUSH;
         playStartTime = now;
       }
       break;
     }
 
-    case MODE_VIBRATE: {
+    case MovementMode::MODE_VIBRATE: {
       if (now - vibration.currentMs >= vibration.halfPeriodMs) {
         vibration.currentMs = now;
-        vibration.direction = (vibration.direction == IN) ? OUT : IN;
-        stepper->moveTo((vibration.direction == IN) ? vibration.origin : vibration.crest);
+        vibration.direction = (vibration.direction == Direction::IN) ? Direction::OUT : Direction::IN;
+        stepper->moveTo((vibration.direction == Direction::IN) ? vibration.origin : vibration.crest);
       }
       if (vibration.timed && now >= vibration.endMs) {
-        movementMode = MODE_IDLE;
+        movementMode = MovementMode::MODE_IDLE;
       }
       break;
     }
 
-    case MODE_HOMING: {
+    case MovementMode::MODE_HOMING: {
       if (stepper->getCurrentPosition() == homingTargetPosition) {
-        movementMode = MODE_IDLE;
+        movementMode = MovementMode::MODE_IDLE;
         sendResponse(HOMING);
       } else {
         stepper->setSpeedInHz(min(homingSpeedHz, globalSpeedLimitHz));
@@ -442,12 +442,12 @@ void loop() {
       break;
     }
 
-    case MODE_SMOOTH_MOVE: {
+    case MovementMode::MODE_SMOOTH_MOVE: {
       if (smoothMoveActive) {
         auto elapsed = now - smoothMoveStartTime;
         if (elapsed >= smoothMoveCommand.endTimeMs) {
           smoothMoveActive = false;
-          movementMode = MODE_IDLE;
+          movementMode = MovementMode::MODE_IDLE;
           sendResponse(SMOOTH_MOVE);
         } else {
           processStroke(&smoothMoveCommand, elapsed);
