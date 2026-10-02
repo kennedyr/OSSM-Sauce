@@ -5,6 +5,7 @@ class_name Funscript
 var title: String
 var marker_data: Dictionary[int, Marker]
 var path: PackedFloat32Array
+var path_segments: Array[PackedFloat32Array]
 var frames: PackedInt32Array
 var network_paths: Array[PackedByteArray]
 var chapters: Array[Chapter]
@@ -28,7 +29,11 @@ func load_string(file_text: String, is_funscript: bool) -> String:
 
 	network_paths.assign(raw_marker_data.map(func(m): return m.network_packet))
 	raw_marker_data.map(func(m): marker_data[m.marker_frame] = m)
-	path = create_path_lines(marker_data)
+	path_segments = create_path_lines(marker_data)
+	path = path_segments.reduce(func(accum, row): 
+		accum.append_array(row)
+		return accum
+	, [])
 	var raw_chapter_data: Array[Chapter] = file_data.chapters
 	if raw_chapter_data.is_empty():
 		chapters = create_virtual_chapters(marker_data)
@@ -132,13 +137,14 @@ func map_other_data(parsed_data: Dictionary) -> Dictionary:
 
 @warning_ignore("shadowed_variable")
 func create_path_lines(marker_data: Dictionary[int, Marker]):
-	var path_lines: PackedFloat32Array
+	var path_lines: Array[PackedFloat32Array]
 
 	var marker_frames: Array = marker_data.keys()
 	marker_frames.sort()
 	var previous_depth: float
 	var previous_frame: int
 	for marker_frame in marker_frames:
+		var path_line: PackedFloat32Array
 		var marker = marker_data[marker_frame]
 		if marker_frame > 0:
 			var steps: int = marker_frame - previous_frame
@@ -151,7 +157,8 @@ func create_path_lines(marker_data: Dictionary[int, Marker]):
 						steps,
 						Global.transition,
 						Global.easing)
-				path_lines.append(step_depth)
+				path_line.append(step_depth)
+			path_lines.append(path_line)
 		previous_depth = marker.depth
 		previous_frame = marker_frame
 	return path_lines

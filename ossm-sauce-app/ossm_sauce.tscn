@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://ge4gxwchc2p7" path="res://textures/background.svg" id="4_dyutb"]
 [ext_resource type="Script" uid="uid://brrct0qmqq407" path="res://scripts/position_controls.gd" id="4_qnwk1"]
 [ext_resource type="Texture2D" uid="uid://du8j273r744tn" path="res://textures/straight.svg" id="5_hjbjw"]
+[ext_resource type="Script" uid="uid://c6nly8rpnwgka" path="res://scripts/canvas.gd" id="6_0xvdx"]
 [ext_resource type="Texture2D" uid="uid://bm14gbhhm3uqb" path="res://textures/smooth.svg" id="6_hej02"]
 [ext_resource type="Texture2D" uid="uid://cb703kraugp85" path="res://textures/s32.svg" id="7_8ho8d"]
 [ext_resource type="Texture2D" uid="uid://cnyl16jr7jd8g" path="res://textures/dot.svg" id="8_04y8j"]
@@ -419,6 +420,10 @@ texture = ExtResource("3_3abtc")
 [node name="AccelTimer" type="Timer" parent="PathDisplay" unique_id=1546967046]
 wait_time = 0.8
 one_shot = true
+
+[node name="Canvas" type="Node2D" parent="PathDisplay" unique_id=245382192]
+visible = false
+script = ExtResource("6_0xvdx")
 
 [node name="PositionControls" type="Control" parent="." unique_id=1320873934]
 unique_name_in_owner = true

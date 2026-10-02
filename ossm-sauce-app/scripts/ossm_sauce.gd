@@ -2,7 +2,6 @@ extends Control
 
 var app_version_number: String = ProjectSettings.get_setting("application/config/version")
 
-
 var path_speed: int = 30
 
 var _seek_dragging := false
@@ -372,7 +371,7 @@ func load_raw(file_text: String) -> String:
 		return ""
 
 	funscripts.append(funscript)
-	create_path_line(funscript.path)
+	create_path_line(funscript.path_segments)
 	var index = %Menu/Playlist.add_item(title)
 	%Menu/Playlist.select_item_index(index)
 
@@ -390,20 +389,14 @@ func load_path(file_path: String) -> String:
 		return ""
 
 	funscripts.append(funscript)
-	create_path_line(funscript.path)
+	create_path_line(funscript.path_segments)
 
 	return title
 
-func create_path_line(path: PackedFloat32Array):
-	var path_line := Line2D.new()
-	path_line.width = 15
-	path_line.hide()
-	for step in len(path):
-		var step_depth = path[step]
-		var x_pos = step * path_speed
-		var y_pos = render_depth(step_depth)
-		path_line.add_point(Vector2(x_pos, y_pos))
-	$PathDisplay/Paths.add_child(path_line)
+func create_path_line(path_segments: Array[PackedFloat32Array]):
+	var canvas = $PathDisplay/Canvas.duplicate()
+	$PathDisplay/Paths.add_child(canvas)
+	canvas.create_path_line(PATH_BOTTOM, PATH_TOP, path_segments)
 
 #TODO
 func create_delay(duration: float):
