@@ -27,6 +27,8 @@ func load_string(file_text: String, is_funscript: bool) -> String:
 		printerr("Error: Insufficient path data in file.")
 		return ""
 
+	adjust_marker_trans_ease(raw_marker_data)
+
 	network_paths.assign(raw_marker_data.map(func(m): return m.network_packet))
 	raw_marker_data.map(func(m): marker_data[m.marker_frame] = m)
 	path_segments = create_path_lines(marker_data)
@@ -134,6 +136,51 @@ func map_other_data(parsed_data: Dictionary) -> Dictionary:
 		"chapters": []
 	}
 
+func calculate_marker_speeds(actions: Array[Marker]):
+	var speeds = [0]
+	for i in range(actions.size()):
+		if i > 0:
+			speeds.append(actions[i].calculate_speed(actions[i-1]))
+	return speeds
+
+func get_direction(speed: float):
+	if speed == 0 or abs(speed) < 10:
+		return 0
+
+	return speed / abs(speed)
+
+func adjust_marker_trans_ease(actions: Array[Marker]):
+	var speeds = calculate_marker_speeds(actions)
+	for i in range(actions.size()):
+		if i > 0 and i < actions.size() -1:
+			var prev_speed = speeds[i-1]
+			var current_speed = speeds[i]
+			var next_speed = speeds[i+1]
+
+			var prev_dir = get_direction(prev_speed)
+			var current_dir = get_direction(current_speed)
+			var next_dir = get_direction(next_speed)
+			
+			var marker = actions[i]
+			var current_duration = marker.at - actions[i - 1].at
+
+			if prev_dir == current_dir and current_dir == next_dir:
+				marker.transition = Tween.TRANS_LINEAR
+			elif prev_dir == current_dir:
+				marker.easing = Tween.EASE_OUT
+				marker.transition = Tween.TRANS_SINE
+			elif current_dir == next_dir:
+				marker.easing = Tween.EASE_IN
+				marker.transition = Tween.TRANS_SINE
+			else:
+				marker.easing = Tween.EASE_IN_OUT
+				marker.transition = Tween.TRANS_SINE
+
+			if current_speed > 500 or (current_speed > 350 and current_duration < 100):
+				marker.transition = Tween.TRANS_CUBIC
+
+	return actions
+
 
 @warning_ignore("shadowed_variable")
 func create_path_lines(marker_data: Dictionary[int, Marker]):
@@ -155,8 +202,8 @@ func create_path_lines(marker_data: Dictionary[int, Marker]):
 						marker.depth - previous_depth,
 						step,
 						steps,
-						Global.transition,
-						Global.easing)
+						marker.transition,
+						marker.easing)
 				path_line.append(step_depth)
 			path_lines.append(path_line)
 		previous_depth = marker.depth
