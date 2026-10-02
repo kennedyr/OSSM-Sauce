@@ -103,6 +103,6 @@ void sendResponse(CommandType responseCommand) {
   esp_websocket_client_send_bin(wsClient, message, messageSize, portMAX_DELAY);
 }
 
-void sendTextResponse(char* message, int messageSize) {
+void sendTextResponse(const char* message, int messageSize) {
   esp_websocket_client_send_text(wsClient, message, messageSize, portMAX_DELAY);
 }

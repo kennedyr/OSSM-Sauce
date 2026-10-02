@@ -13,4 +13,4 @@ bool connectToWebSocketServer(esp_event_handler_t websocket_event_handler);
 bool isValidWebSocketAddress(String address);
 
 void sendResponse(CommandType responseCommand);
-void sendTextResponse(char* message, int messageSize);
+void sendTextResponse(const char* message, int messageSize);
