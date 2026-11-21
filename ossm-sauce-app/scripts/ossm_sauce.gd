@@ -682,14 +682,17 @@ func exit():
 
 func _on_video_player_open(url: String):
 	$HTTPRequest.cancel_request()
+	$HTTPRequest.set_meta("request_url", url)
 	$HTTPRequest.request(url)
 
 func _on_load_funscript(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray):
+	var url = $HTTPRequest.get_meta("request_url")
+	
 	if result != HTTPRequest.RESULT_SUCCESS or response_code != 200:
 		push_error("Funscript load Request failed %d - %s " % [result, response_code])
 		return
 	var title = load_raw(body.get_string_from_utf8())
-	%VideoPlayer.ack_open_funscript(title if title else "Unknown")
+	%VideoPlayer.ack_open_funscript(title if title else "Unknown", url)
 
 
 func _on_video_player_played(video_time_seconds: float, from_stopped: bool):

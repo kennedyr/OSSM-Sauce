@@ -117,12 +117,13 @@ func send_loop(looping: bool):
 		}))
 
 
-func ack_open_funscript(title: String):
+func ack_open_funscript(title: String, url: String):
 	if _is_ready:
 		_ws_server.send_text(_client_id, JSON.stringify({
 			"ack": "open",
 			"properties": {
-				"title": title
+				"title": title,
+				"url": url
 			}
 		}))
 
@@ -176,7 +177,12 @@ func _on_client_connected(client_id):
 	print_verbose("[Stash] client connected: %d" % client_id)
 	_sync_connected.call(true)
 	if _client_id and _client_id != client_id:
-		push_warning("New client connected %s replacing %s" % [client_id, _client_id])
+		if Global.paused:
+			push_warning("New client connected while playing")
+			return
+		else:
+			push_warning("New client connected %s replacing %s" % [client_id, _client_id])
+
 	_client_id = client_id
 
 

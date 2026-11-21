@@ -234,9 +234,9 @@ func _process_state_filename(funscriptUrl: Variant):
 	player_state["state"] = "loading"
 
 
-func ack_open_funscript(title: String):
+func ack_open_funscript(title: String, url: String):
 	if player_interface and player_interface.has_method('ack_open_funscript'):
-		player_interface.ack_open_funscript(title)
+		player_interface.ack_open_funscript(title, url)
 	player_state["state"] = "ready"
 
 

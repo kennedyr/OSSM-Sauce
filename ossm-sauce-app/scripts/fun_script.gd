@@ -175,9 +175,8 @@ func adjust_marker_trans_ease(actions: Array[Marker]):
 			else:
 				marker.easing = Tween.EASE_IN_OUT
 				marker.transition = Tween.TRANS_SINE
-
-			if current_speed > 500 or (current_speed > 350 and current_duration < 100):
-				marker.transition = Tween.TRANS_CUBIC
+				if current_speed > 500 or (current_speed > 350 and current_duration < 100):
+					marker.transition = Tween.TRANS_CUBIC
 
 	return actions
 
