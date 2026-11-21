@@ -78,12 +78,15 @@ void parseBinaryMessage(esp_websocket_event_data_t* data) {
       break;
 
     case CommandType::MOVE: {
-      if (messageLength != 10)
+      if (messageLength % 10 != 0)
         break;
-
-      if (!xQueueSend(moveQueue, &(message[1]), (TickType_t)10)) {
-        Serial.println("ERROR: Failed to add move command to queue. Is queue full?");
-        break;
+      
+      int count = messageLength / 10;
+      for (int i = 0; i < count; i++) {
+        if (!xQueueSend(moveQueue, &(message[1 + i * 10]), (TickType_t)10)) {
+          Serial.println("ERROR: Failed to add move command to queue. Is queue full?");
+          break;
+        }
       }
 
       if (moveQueueIsEmpty) {
