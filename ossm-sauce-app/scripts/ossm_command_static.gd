@@ -378,12 +378,12 @@ static func create_set_homing_speed_command(steps_per_sec: int):
 # └────┴────────────┘
 #
 # THRESHOLD - Voltage threshold for edge detection (u32)
-static func create_set_homing_trigger_command(threshold_voltage: int):
+static func create_set_homing_trigger_command(threshold_voltage: float):
 	var network_packet: PackedByteArray
 	network_packet.resize(5)
 
 	network_packet.encode_u32(0, OSSM.Command.SET_HOMING_TRIGGER)
-	network_packet.encode_u32(1, threshold_voltage)
+	network_packet.encode_float(1, threshold_voltage)
 
 	return network_packet
 

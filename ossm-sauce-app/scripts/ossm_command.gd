@@ -149,7 +149,7 @@ func set_homing_speed(steps_per_sec: int):
 
 ## SET_HOMING_TRIGGER Command (0x0E)
 ## Sets power spike threshold for sensorless homing. (Lower = more sensitive)
-func set_homing_trigger(threshold_voltage: int):
+func set_homing_trigger(threshold_voltage: float):
 	if DEBUG:
 		print("Sending set homing trigger command: threshold_voltage=%d" % [threshold_voltage])
 
