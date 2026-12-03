@@ -177,3 +177,11 @@ func broadcast_binary(command: PackedByteArray):
 
 	if %WebSocket.ossm_connected:
 		%WebSocket.server.broadcast_binary(command)
+
+# Only MOVE commands are supported
+func broadcast_batch(commands: Array[PackedByteArray]):
+	var message := PackedByteArray()
+	for command in commands:
+		message.append_array(command)
+	if %WebSocket.ossm_connected:
+		%WebSocket.server.broadcast_binary(message)
