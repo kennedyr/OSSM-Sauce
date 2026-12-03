@@ -121,6 +121,7 @@ namespace {
 }
 
 void initializeLED() {
+  Serial.println("initialize LED");
   FastLED.addLeds<LED_TYPE, LED_PIN, COLOR_ORDER>(leds, NUM_LEDS);
   FastLED.setBrightness(ledBrightness);
   setLEDColor(COLOR_OFF);

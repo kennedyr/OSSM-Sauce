@@ -71,16 +71,22 @@ bool connectToWebSocketServer(esp_event_handler_t websocket_event_handler) {
     return false;
   }
 
+  Serial.println("");
+  Serial.println("-- CONNECTING TO WEBSOCKET --");
+  Serial.println("--       PLEASE WAIT       --");
+
   esp_websocket_client_start(wsClient);
   esp_websocket_register_events(wsClient, WEBSOCKET_EVENT_ANY, websocket_event_handler, (void*)wsClient);
 
   // Wait for connection with LED feedback
   int attempts = 50;  // 5 seconds
   while (attempts > 0 && !esp_websocket_client_is_connected(wsClient)) {
-    delay(100);
+    Serial.print(".");
     updateLED();
+    delay(100);
     attempts--;
   }
+  Serial.println("");
 
   if (esp_websocket_client_is_connected(wsClient)) {
     Serial.println("WebSocket client connected successfully");

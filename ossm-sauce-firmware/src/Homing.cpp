@@ -13,6 +13,8 @@ namespace {
   const int outliersSampleSize = OUTLIERS_SAMPLE_SIZE;
   const int powerSampleSize = POWER_SAMPLE_SIZE;
   const int deltaSampleLength = DELTA_SAMPLE_LENGTH;
+  static_assert(DELTA_SAMPLE_LENGTH >= OUTLIERS_SAMPLE_SIZE,
+    "DELTA_SAMPLE_LENGTH must be at least OUTLIERS_SAMPLE_SIZE");
 
   float powerAvgRange;
   float powerEMAFast;
@@ -41,7 +43,8 @@ namespace {
   }
 
   void sensorlessHomingTask() {
-    float deltaArray[deltaSampleLength];
+    float lowestSamples[outliersSampleSize];
+    float highestSamples[outliersSampleSize];
 
     // Root mean square could be a better way to determine averages
     Serial.println("");
@@ -67,33 +70,39 @@ namespace {
       getPowerReading();
     }
 
-    // Take samples
+    // Keep only the lowest and highest samples needed for the range estimate.
     for (int i = 0; i < deltaSampleLength; i++) {
-      deltaArray[i] = getPowerReading();
-    }
-
-    // Bubble sort samples ascending
-    for (int i = 0; i < deltaSampleLength - 1; i++) {
-      for (int j = 0; j < deltaSampleLength - i - 1; j++) {
-        if (deltaArray[j] > deltaArray[j + 1]) {
-          float temp = deltaArray[j];
-          deltaArray[j] = deltaArray[j + 1];
-          deltaArray[j + 1] = temp;
-        }
+      float sample = getPowerReading();
+      if (i < outliersSampleSize) {
+        lowestSamples[i] = sample;
+        highestSamples[i] = sample;
+        continue;
       }
+
+      int lowestMaxIndex = 0;
+      int highestMinIndex = 0;
+      for (int j = 1; j < outliersSampleSize; j++) {
+        if (lowestSamples[j] > lowestSamples[lowestMaxIndex])
+          lowestMaxIndex = j;
+        if (highestSamples[j] < highestSamples[highestMinIndex])
+          highestMinIndex = j;
+      }
+
+      if (sample < lowestSamples[lowestMaxIndex])
+        lowestSamples[lowestMaxIndex] = sample;
+      if (sample > highestSamples[highestMinIndex])
+        highestSamples[highestMinIndex] = sample;
     }
 
-    // Get average of lowest 10 samples
     float outliersAvgLow = 0;
     for (int i = 0; i < outliersSampleSize; i++) {
-      outliersAvgLow += deltaArray[i];
+      outliersAvgLow += lowestSamples[i];
     }
     outliersAvgLow = outliersAvgLow / outliersSampleSize;
 
-    // Get average of highest 10 samples
     float outliersAvgHigh = 0;
-    for (int i = 1; i < outliersSampleSize; i++) {
-      outliersAvgHigh += deltaArray[deltaSampleLength - i];
+    for (int i = 0; i < outliersSampleSize; i++) {
+      outliersAvgHigh += highestSamples[i];
     }
     outliersAvgHigh = outliersAvgHigh / outliersSampleSize;
 
@@ -171,5 +180,6 @@ namespace {
 }
 
 void sensorlessHoming() {
+  Serial.println("sensorless homing");
   sensorlessHomingTask();
 }

@@ -68,7 +68,7 @@ void parseBinaryMessage(esp_websocket_event_data_t* data) {
   byte* message = (byte*)data->data_ptr;
   size_t messageLength = data->data_len;
 
-  if (movementMode == MovementMode::MODE_HOMING)
+  if (movementMode == MovementMode::MODE_HOMING || messageLength < 1)
     return;
 
   auto now = millis();
@@ -283,16 +283,16 @@ void parseBinaryMessage(esp_websocket_event_data_t* data) {
   }
 }
 
-void parseTextMessage(esp_websocket_event_data_t* data) {
-  char* message = (char*)data->data_ptr;
-  size_t messageLength = data->data_len;
-  if (strncmp(message, "PING", strlen("PING")) == 0) {
-    char buf[messageLength + 1];
-    strcpy(buf, message);
-    buf[1] = 'O';
-    sendTextResponse(buf, data->data_len);
-  }
-}
+// void parseTextMessage(esp_websocket_event_data_t* data) {
+//   char* message = (char*)data->data_ptr;
+//   size_t messageLength = data->data_len;
+//   if (strncmp(message, "PING", strlen("PING")) == 0) {
+//     char buf[messageLength + 1];
+//     strcpy(buf, message);
+//     buf[1] = 'O';
+//     sendTextResponse(buf, data->data_len);
+//   }
+// }
 
 static void websocket_event_handler(void* arg, esp_event_base_t event_base, int32_t event_id, void* event_data) {
   esp_websocket_event_data_t* data = (esp_websocket_event_data_t*)event_data;
@@ -307,9 +307,10 @@ static void websocket_event_handler(void* arg, esp_event_base_t event_base, int3
       setLEDStatus(LEDStatus::LED_ERROR);
       break;
     case WEBSOCKET_EVENT_DATA:
-      if (data->op_code == 1) {
-        parseTextMessage(data);
-      } else if (data->op_code == 2) {
+      // if (data->op_code == 1) {
+      //   parseTextMessage(data);
+      // }
+      if (data->op_code == 2) {
         parseBinaryMessage(data);
       }
       break;
@@ -342,6 +343,7 @@ void setup() {
   Serial.println(" Firmware v1.4.3");
   Serial.println("");
 
+  Serial.println("initialize moveQueue");
   moveQueue = xQueueCreate(moveQueueSize, 9);
 
   sensorlessHoming();

@@ -32,11 +32,12 @@ uint32_t homingSpeedHz = 1000;
 Vibration vibration;
 
 void initializeMotor() {
+  Serial.println("initialize Motor");
   engine.init();
   stepper = engine.stepperConnectToPin(MOTOR_STEP_PIN);
 
-  Serial.println((unsigned int)stepper);
-  Serial.println((unsigned int)&engine);
+  Serial.println("stepper=" + String((unsigned int)stepper));
+  Serial.println("engine=" + String((unsigned int)&engine));
 
   if (stepper) {
     stepper->setDirectionPin(MOTOR_DIRECTION_PIN);
@@ -46,10 +47,8 @@ void initializeMotor() {
     delay(1000);
   }
 
-  Serial.print("    F_CPU=");
-  Serial.println(F_CPU);
-  Serial.print("    TICKS_PER_S=");
-  Serial.println(TICKS_PER_S);
+  Serial.println("    F_CPU=" + String(F_CPU) + " Hz");
+  Serial.println("    TICKS_PER_S=" + String(TICKS_PER_S));
 }
 
 double exponentEasing(double weight, EaseType easing, int exponent) {

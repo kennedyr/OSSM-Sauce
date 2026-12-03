@@ -16,7 +16,6 @@ bool connectToWiFi() {
   Serial.println("");
   Serial.println("-- CONNECTING TO WIFI --");
   Serial.println("--     PLEASE WAIT    --");
-  Serial.println("");
 
   WiFi.begin(ssid.c_str(), password.c_str());
 
@@ -25,10 +24,10 @@ bool connectToWiFi() {
     updateLED();
     delay(1000);
   }
+  Serial.println("");
 
   if (WiFi.status() != WL_CONNECTED) {
     setLEDStatus(LEDStatus::LED_ERROR);
-    Serial.println("");
     Serial.println("No WiFi connection.");
     Serial.println(WiFi.status());
     Serial.println("");
@@ -36,8 +35,6 @@ bool connectToWiFi() {
   }
 
   setLEDStatus(LEDStatus::LED_CONNECTED);
-  Serial.println("");
-  Serial.println("");
   Serial.println("-- WiFi connected! --");
   Serial.println("");
   delay(500);

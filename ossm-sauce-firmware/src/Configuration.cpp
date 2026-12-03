@@ -18,6 +18,7 @@ void initializeConfiguration() {
   initializeLED();
 
   if (enablePreferences) {
+    Serial.println("initialize Preferences");
     preferences.begin("ossm_sauce");
 
     // Set sensorless homing sensitivity
