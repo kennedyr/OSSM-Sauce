@@ -32,36 +32,38 @@ unsigned long smoothMoveStartTime;
 bool smoothMoveActive = false;
 
 void startNextMove() {
-  // deactivate previous move
   activeMove.active = false;
   short lastTargetDepth = activeMove.depth;
-  // get next move
-  if (!xQueueReceive(moveQueue, &activeMove, (TickType_t)10)) {
-    Serial.println("ERROR: Queue empty.");
+  while (xQueueReceive(moveQueue, &activeMove, (TickType_t)10)) {
+    if (activeMove.endTimeMs == 0 && uxQueueSpacesAvailable(moveQueue) < moveQueueSize) {
+      playTimeMs = 0;
+      playStartTime = millis();
+    } else if (activeMove.endTimeMs == 0 || activeMove.depth == lastTargetDepth) {
+      return;
+    }
+
+    if (playTimeMs >= activeMove.endTimeMs) {
+      Serial.println("WARN: Queued move already expired.");
+      lastTargetDepth = activeMove.depth;
+      continue;
+    }
+
+    short constrainedPosition = constrain(activeMove.depth, 0, 10000);
+    activeMove.targetPosition = map(constrainedPosition, 0, 10000, rangeLimitUserMin, rangeLimitUserMax);
+    activeMove.playTimeStartedMs = playTimeMs;
+    u32_t durationMs = activeMove.endTimeMs - activeMove.playTimeStartedMs;
+    if (durationMs == 0) {
+      Serial.println("WARN: Queued move has zero duration.");
+      lastTargetDepth = activeMove.depth;
+      continue;
+    }
+    activeMove.durationReciprocal = 1.0 / durationMs;
+    activeMove.baseSpeedHz = getMoveBaseSpeedHz(activeMove, durationMs);
+    activeMove.active = true;
     return;
   }
 
-  // start of next path
-  if (activeMove.endTimeMs == 0 && uxQueueSpacesAvailable(moveQueue) < moveQueueSize) {
-    playTimeMs = 0;
-    playStartTime = millis();
-  } else if (activeMove.endTimeMs == 0 || activeMove.depth == lastTargetDepth) {
-    return;
-  }
-
-  // if activeMove has already expired, recurse
-  if (playTimeMs >= activeMove.endTimeMs) {
-    Serial.println("WARN: Queued move already expired.");
-    startNextMove();
-  }
-
-  short constrainedPosition = constrain(activeMove.depth, 0, 10000);
-  activeMove.targetPosition = map(constrainedPosition, 0, 10000, rangeLimitUserMin, rangeLimitUserMax);
-  activeMove.playTimeStartedMs = playTimeMs;
-  u32_t durationMs = activeMove.endTimeMs - activeMove.playTimeStartedMs;
-  activeMove.durationReciprocal = 1.0 / durationMs;
-  activeMove.baseSpeedHz = getMoveBaseSpeedHz(activeMove, durationMs);
-  activeMove.active = true;
+  Serial.println("ERROR: Queue empty.");
 }
 
 void parseBinaryMessage(esp_websocket_event_data_t* data) {
